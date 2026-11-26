@@ -2,6 +2,12 @@
 // 한국어 원문 그대로가 기본, 일본어는 です・ます 체로 짧게(용어는 desktop/src/i18n/common.js 머리말 통일표)
 export default {
   ko: {
+    chatgpt_ineligible: "이 계정·워크스페이스는 ChatGPT 구독 연동 이용 대상이 아니에요. 현재 공식 안내의 대상은 이용 자격이 있는 Plus·Pro 계정입니다.",
+    chatgpt_usage_limit: "이 앱 또는 ChatGPT 구독의 사용 한도에 도달했어요. ChatGPT 설정의 사용량을 확인해 주세요.",
+    chatgpt_models_failed: "ChatGPT 모델 목록을 가져오지 못했어요. 계정 연결과 이용 권한을 확인해 주세요.",
+    chatgpt_timeout: "ChatGPT 응답 시간이 지났어요. 다시 시도해 주세요.",
+    chatgpt_request_failed: "ChatGPT가 답하지 못했어요. 계정의 이용 권한과 사용 한도, 연결 상태를 확인해 주세요.",
+    chatgpt_login_needed: "앱에서 ChatGPT 계정으로 다시 로그인해 주세요.",
     ago_now: "방금",
     ago_min: "{n}분 전",
     ago_hour: "{n}시간 전",
@@ -424,6 +430,12 @@ export default {
     slack_ingest_title: "Slack 수집 (Web API)",
   } as Record<string, string>,
   ja: {
+    chatgpt_ineligible: "このアカウントまたはワークスペースは ChatGPT サブスクリプション連携の対象ではありません。現在の公式案内では利用資格のある Plus・Pro アカウントが対象です。",
+    chatgpt_usage_limit: "このアプリまたは ChatGPT サブスクリプションの利用上限に達しました。ChatGPT 設定の使用量を確認してください。",
+    chatgpt_models_failed: "ChatGPT のモデル一覧を取得できませんでした。アカウントの接続と利用権限を確認してください。",
+    chatgpt_timeout: "ChatGPT の応答時間が切れました。もう一度お試しください。",
+    chatgpt_request_failed: "ChatGPT が応答できませんでした。アカウントの利用権限と上限、接続状態を確認してください。",
+    chatgpt_login_needed: "アプリで ChatGPT アカウントに再度ログインしてください。",
     ago_now: "たった今",
     ago_min: "{n}分前",
     ago_hour: "{n}時間前",

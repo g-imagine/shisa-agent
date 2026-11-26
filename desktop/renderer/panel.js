@@ -155,6 +155,9 @@ let setupPicked = [];
 let setupCursor = 0;
 let setupChoices = {};
 let setupLink = '';
+let browserAuthBusy = false;
+let browserAuthError = '';
+let browserAuthRun = 0;
 let keyStatus = '';
 let keyNote = ''; // 키는 맞지만 알릴 말(Genspark 무료 플랜 → 크레딧 필요)
 let gskFound = false; // gsk login 한 Genspark 키가 이 맥에 있나
@@ -709,6 +712,27 @@ function renderSetupView(resetScroll) {
     link: setupLink,
     connectAgent: connectAgentNow(),
     keyStatus,
+    browserAuthBusy,
+    browserAuthError,
+    onBrowserLogin: async () => {
+      if (browserAuthBusy || setupLink !== 'chatgpt') return;
+      const run = ++browserAuthRun;
+      browserAuthBusy = true;
+      browserAuthError = '';
+      redraw(false);
+      let result;
+      try { result = await cy.browserAuthLogin('chatgpt'); } catch { result = { ok: false, error: tr('setup.browser_failed') }; }
+      if (run !== browserAuthRun) return;
+      browserAuthBusy = false;
+      if (result?.ok) {
+        await loadSisa();
+        if (result.brainSaved) { setupPhase = 'extras'; saveSetup(); }
+        else browserAuthError = tr('setup.browser_save_failed');
+      } else browserAuthError = result?.error || tr('setup.browser_failed');
+      redraw(true);
+    },
+    onBrowserCancel: () => { cy.browserAuthCancel?.(); },
+    onClaudeApi: () => { setupLink = 'claude'; setupPhase = 'ai-key'; clearApiDraft(); keyStatus = ''; saveSetup(); redraw(true); },
     done: sisa.done,
     connected: sisa.connected,
     name: setupName,
@@ -726,6 +750,14 @@ function renderSetupView(resetScroll) {
       detectAgents();
     },
     onPickBrain: async (id) => {
+      if (id === 'chatgpt' || id === 'claude-browser') {
+        browserAuthError = '';
+        setupLink = id;
+        setupPhase = 'browser-auth';
+        saveSetup();
+        redraw(true);
+        return;
+      }
       if (id === NO_AI) {
         // AI 없이 쓰기: 로컬 뇌로 정하고(정해진 말·할 일·오늘 표·회의 알림) 마법사는 그대로 이어 간다
         try { await cy.sisaSkip(); } catch { /* 설정에서 다시 고를 수 있다 */ }
@@ -1052,6 +1084,11 @@ function renderSetupView(resetScroll) {
       redraw(true);
     },
     onBack: () => {
+      if (setupPhase === 'browser-auth' && browserAuthBusy) {
+        browserAuthRun++;
+        browserAuthBusy = false;
+        cy.browserAuthCancel?.();
+      }
       setupPhase = backPhase({ phase: setupPhase, afterConnect: !!afterConnect });
       if (setupPhase === 'brain') detectAgents();
       if (setupPhase !== 'connect') afterConnect = '';

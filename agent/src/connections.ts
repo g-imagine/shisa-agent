@@ -96,7 +96,7 @@ const ago = (iso: string | undefined, now: Date) => {
   const m = Math.round((now.getTime() - Date.parse(iso)) / 60e3);
   return m < 1 ? t("status.ago_now") : m < 60 ? t("status.ago_min", { n: m }) : m < 48 * 60 ? t("status.ago_hour", { n: Math.round(m / 60) }) : t("status.ago_day", { n: Math.round(m / 1440) });
 };
-export const BRAIN_LABEL: Record<string, string> = { "claude-code": "Claude Code", codex: "Codex", anthropic: "Claude API", gemini: "Gemini", openai: "OpenAI", genspark: "Genspark", get local() { return t("status.brain_local"); } };
+export const BRAIN_LABEL: Record<string, string> = { "claude-code": "Claude Code", codex: "Codex", anthropic: "Claude API", gemini: "Gemini", openai: "OpenAI", chatgpt: "ChatGPT (Codex)", genspark: "Genspark", get local() { return t("status.brain_local"); } };
 
 // SDK 확인 결과 → Claude 로그인 됐나
 export function sdkLoggedIn(s: Pick<SdkProbe, "account" | "error">): boolean {
@@ -197,7 +197,7 @@ export class Connections {
     else rows.push({
       id: "brain", label: t("status.row_brain"), group: "core", check: "local", checkedAt: at, state: brainOk ? "ok" : "error",
       detail: brainOk ? `${BRAIN_LABEL[provider] ?? provider}${provider === "local" ? t("status.brain_local_note") : provider === "codex" ? t("status.brain_codex_note") : ""}`
-        : provider === "codex" ? t("status.codex_missing") : provider === "genspark" ? t("status.genspark_no_key") : t("status.api_key_missing", { label: BRAIN_LABEL[provider] ?? provider }),
+        : provider === "chatgpt" ? t("status.chatgpt_login_needed") : provider === "codex" ? t("status.codex_missing") : provider === "genspark" ? t("status.genspark_no_key") : t("status.api_key_missing", { label: BRAIN_LABEL[provider] ?? provider }),
     });
 
     // Claude 로그인(채팅 도구·코드 작업은 Claude Code 경로를 쓴다)

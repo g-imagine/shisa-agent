@@ -220,7 +220,8 @@ AI 없이 쓰는 중에 캐릭터를 두 번 누르면 「오늘 할 일 얼마�
 말을 걸고 대화하거나 브리핑 요약도 받고 싶다면 AI를 하나 연결합니다. 앱에는 시사만 들어 있고 Claude Code나 Codex는 들어 있지 않으니, 이 둘을 뇌로 쓰려면 따로 설치해야 합니다.
 
 - Claude Code: 모든 기능을 쓸 수 있어서 추천합니다. 터미널에서 `curl -fsSL https://claude.ai/install.sh | bash`를 실행하고, `claude`를 쳐서 브라우저로 로그인한 뒤 `/exit`로 나오면 끝입니다.
-- Codex: [Codex CLI 설치 안내](https://developers.openai.com/codex)대로 설치하고 로그인하세요.
+- ChatGPT 계정(Codex, 대화·브리핑): 설치 마법사에서 「Codex · ChatGPT」 → 「Continue with ChatGPT」를 누르면 브라우저에서 개인 계정으로 로그인합니다. CLI 설치나 API 키 입력이 필요 없습니다. [연결 방식과 제한](docs/connect/browser-login.md)을 참고하세요.
+- Codex CLI(코드 작업): [Codex CLI 설치 안내](https://developers.openai.com/codex)대로 설치하고 로그인하세요.
 - API 키: Gemini·OpenAI·Claude API 키가 있다면 설치 마법사에 붙여 넣기만 하면 됩니다. 따로 설치할 건 없습니다.
 - Genspark: 유료 플랜이 있다면 `gsk login` 한 키를 고르거나 키를 붙여 넣으면 됩니다. 자세한 건 [brain.md](docs/connect/brain.md#genspark)에 있습니다.
 
@@ -327,7 +328,8 @@ cd ~/shisa-agent && ./ops/install.sh
 말을 걸고 대화하거나 브리핑 요약도 받고 싶다면 AI를 하나 연결하면 됩니다. 아래 셋 중 편한 걸 고르면 됩니다.
 
 - Claude Code: 모든 기능을 쓸 수 있어서 추천합니다. 터미널에서 `curl -fsSL https://claude.ai/install.sh | bash`를 실행하고, `claude`를 쳐서 브라우저로 로그인한 뒤 `/exit`로 나오면 끝입니다.
-- Codex: [Codex CLI 설치 안내](https://developers.openai.com/codex)대로 설치하고 로그인하세요.
+- ChatGPT 계정(Codex, 대화·브리핑): 설치 마법사에서 「Codex · ChatGPT」 → 「Continue with ChatGPT」를 누르면 브라우저에서 개인 계정으로 로그인합니다. CLI 설치나 API 키 입력이 필요 없습니다. [연결 방식과 제한](docs/connect/browser-login.md)을 참고하세요.
+- Codex CLI(코드 작업): [Codex CLI 설치 안내](https://developers.openai.com/codex)대로 설치하고 로그인하세요.
 - API 키: Gemini·OpenAI·Claude API 키가 있다면 설치 마법사에 붙여 넣기만 하면 됩니다. 따로 설치할 건 없습니다.
 - Genspark: 유료 플랜이 있다면 `gsk login` 한 키를 고르거나 키를 붙여 넣으면 됩니다. 자세한 건 [brain.md](docs/connect/brain.md#genspark)에 있습니다.
 
@@ -426,7 +428,7 @@ cd ~/shisa-agent && ./ops/uninstall.sh
 |---|---|---|---|
 | `onboarded` |  | 새 설치는 `false` | 설치 마법사를 마쳤는지. `false`인 동안은 브리핑·정리 작업(모델)을 하나도 돌리지 않고, 작업 기록과 레포도 읽지 않습니다. 마법사의 「다 했어요」나 「설치는 나중에 할게요」를 누르면 `true`가 됩니다. 이 키가 없는 예전 설정은 마친 것으로 봅니다 |
 | `readSessions` |  | 새 설치는 `false` | 이 맥의 Claude Code·Codex 작업 기록(`~/.claude/projects`, `~/.codex/sessions`)을 읽을지. 마법사의 「더 연결하기」나 설정 창 「이 맥에서 읽는 것」에서 켜고 끕니다. 예전 설정은 `true` |
-| `brain.provider` | `CY_AGENT_BRAIN` | 새 설치는 `local`(아직 안 고름), 예전 설정은 `claude-code` | 뇌. `claude-code` · `codex` · `gemini` · `openai` · `anthropic`(Claude API 키) · `genspark` · `local`(뇌 없음) |
+| `brain.provider` | `CY_AGENT_BRAIN` | 새 설치는 `local`(아직 안 고름), 예전 설정은 `claude-code` | 뇌. `claude-code` · `codex` · `gemini` · `openai` · `chatgpt`(브라우저 로그인) · `anthropic`(Claude API 키) · `genspark` · `local`(뇌 없음) |
 | `brain.geminiApiKey` | `CY_AGENT_GEMINI_API_KEY` / `GEMINI_API_KEY` |  | Gemini 키 |
 | `brain.openaiApiKey` | `CY_AGENT_OPENAI_API_KEY` / `OPENAI_API_KEY` |  | OpenAI 키 |
 | `brain.anthropicApiKey` | `CY_AGENT_ANTHROPIC_API_KEY` |  | Claude API 키. `ANTHROPIC_API_KEY`는 Claude Code도 쓰는 이름이라 일부러 읽지 않습니다 |

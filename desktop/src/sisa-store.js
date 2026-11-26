@@ -5,7 +5,8 @@ import { isStockPersona } from './persona.js';
 
 export const KEY_PROVIDERS = ['gemini', 'claude', 'openai', 'genspark'];
 export const CLI_PROVIDERS = ['claudecode', 'codexcli'];
-export const ALL_PROVIDERS = [...KEY_PROVIDERS, ...CLI_PROVIDERS];
+export const OAUTH_PROVIDERS = ['chatgpt'];
+export const ALL_PROVIDERS = [...KEY_PROVIDERS, ...CLI_PROVIDERS, ...OAUTH_PROVIDERS];
 
 const MODEL_RE = /^[A-Za-z0-9._:/-]{1,100}$/;
 
@@ -35,6 +36,7 @@ export function normalizeSisa(raw) {
   return {
     keys,
     clis,
+    oauth: { chatgpt: obj(d.oauth).chatgpt === true },
     gsk: d.gsk === true,
     provider: ALL_PROVIDERS.includes(d.provider) || d.provider === 'none' ? d.provider : '',
     chatModels,
@@ -46,7 +48,7 @@ export function normalizeSisa(raw) {
 
 export function connectedProviders(data) {
   const d = normalizeSisa(data);
-  return ALL_PROVIDERS.filter((p) => (KEY_PROVIDERS.includes(p) ? !!d.keys[p] || (p === 'genspark' && d.gsk) : !!d.clis[p]));
+  return ALL_PROVIDERS.filter((p) => (KEY_PROVIDERS.includes(p) ? !!d.keys[p] || (p === 'genspark' && d.gsk) : OAUTH_PROVIDERS.includes(p) ? d.oauth[p] === true : !!d.clis[p]));
 }
 
 // 지금 채팅에 쓰는 AI. 고른 게 연결돼 있지 않으면 없다(정해진 말만).
@@ -92,6 +94,11 @@ export function withGsk(data) {
   return { ...d, keys, gsk: true, provider: 'genspark' };
 }
 
+export function withOAuth(data, provider) {
+  const d = normalizeSisa(data);
+  return OAUTH_PROVIDERS.includes(provider) ? { ...d, oauth: { ...d.oauth, [provider]: true }, provider } : d;
+}
+
 export function withCli(data, provider) {
   const d = normalizeSisa(data);
   if (!CLI_PROVIDERS.includes(provider)) return d;
@@ -107,9 +114,11 @@ export function withoutProvider(data, provider) {
   delete keys[provider];
   delete clis[provider];
   const gsk = provider === 'genspark' ? false : d.gsk;
+  const oauth = { ...d.oauth };
+  delete oauth[provider];
   const chatModels = { ...d.chatModels };
   delete chatModels[provider];
-  return { ...d, keys, clis, gsk, chatModels, provider: d.provider === provider ? 'none' : d.provider };
+  return { ...d, keys, clis, oauth, gsk, chatModels, provider: d.provider === provider ? 'none' : d.provider };
 }
 
 export function withSkip(data) {
@@ -148,7 +157,7 @@ export function withVoice(data, { persona, canned } = {}) {
 
 // 고른 AI → 시사 데몬 설정(~/.cy-agent/config.json)의 brain·models.general 로 옮길 값.
 // 패널 채팅·캐릭터 대화·브리핑은 전부 데몬이 답한다(Claude API 키도 데몬의 anthropic 뇌로) — 'none' 은 로컬 뇌(정해진 말·간단한 답)
-export const DAEMON_BRAIN = { claudecode: 'claude-code', codexcli: 'codex', gemini: 'gemini', openai: 'openai', claude: 'anthropic', genspark: 'genspark', none: 'local' };
+export const DAEMON_BRAIN = { chatgpt: 'chatgpt', claudecode: 'claude-code', codexcli: 'codex', gemini: 'gemini', openai: 'openai', claude: 'anthropic', genspark: 'genspark', none: 'local' };
 const KEY_FIELD = { gemini: 'geminiApiKey', openai: 'openaiApiKey', claude: 'anthropicApiKey', genspark: 'gensparkApiKey' };
 export function daemonBrainPatch(data) {
   const d = normalizeSisa(data);

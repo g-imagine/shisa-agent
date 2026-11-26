@@ -11,7 +11,8 @@
 | 뇌 | `brain.provider` | 필요한 것 | 할 수 있는 것 |
 |---|---|---|---|
 | Claude Code | `claude-code`(기본) | Claude Code 설치·로그인(Pro·Max·Team·Enterprise 또는 Console), [claude-code.md](claude-code.md) 참고 | 전부: 대화·브리핑, 할 일 자동 완료·진척, 지식그래프, mcp 연결, 코드 고치기·작업 세션·자동 머지 |
-| Codex | `codex` | Codex CLI 설치·로그인(ChatGPT 유료 계정) | 대화·브리핑, 할 일 자동 완료·진척, 지식그래프·나에 대해 배우기 |
+| ChatGPT 계정(Codex) | `chatgpt` | 앱에서 개인 ChatGPT 계정으로 브라우저 로그인. CLI 불필요 | 대화·브리핑 |
+| Codex CLI | `codex` | Codex CLI 설치·로그인(ChatGPT 유료 계정) | 대화·브리핑, 할 일 자동 완료·진척, 지식그래프·나에 대해 배우기 |
 | Gemini | `gemini` | Google AI Studio 키 | 대화·브리핑 |
 | OpenAI | `openai` | OpenAI 플랫폼 키(크레딧 필요) | 대화·브리핑 |
 | Claude API | `anthropic` | Anthropic 콘솔 키(크레딧 필요) | 대화·브리핑 |
@@ -21,6 +22,10 @@
 코드 고치기, 워크트리, 백그라운드 에이전트, 작업 세션의 「새 작업」·「이어서 하기」, 자동 머지는 뇌를 무엇으로 골랐든 Claude Code로 돌아갑니다. Claude Code가 없으면 이 버튼들은 아예 보이지 않습니다.
 
 Gemini·OpenAI·Claude API·Genspark 뇌는 도구를 쓰지 못하고 답만 받습니다. 그래서 브리핑도 Slack(api)이나 캘린더(ICS)처럼 시사가 직접 모아 둔 자료만 가지고 합니다.
+
+## 개인 계정으로 브라우저 로그인
+
+ChatGPT 계정은 설치 마법사 「뇌 고르기」에서 「Codex · ChatGPT」를 선택해 연결합니다. CLI 설치나 API 키 입력이 필요 없습니다. 개인 Claude 구독에는 외부 앱용 공개 로그인 등록 경로가 없어 Claude API 키 연결을 사용합니다. [인증 방식과 제한](browser-login.md)을 참고하세요.
 
 ## Genspark
 

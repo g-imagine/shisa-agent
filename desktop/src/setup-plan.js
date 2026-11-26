@@ -3,7 +3,7 @@ import { t } from './i18n.js';
 // 처음 켤 때: 이름(name) → 뇌 고르기(brain) → [키 붙여 넣기(ai-key) | 설치·로그인 안내(connect)] → 더 연결하기(extras: 캘린더·Slack·레포 폴더) → 끝(done)
 // 모든 단계는 건너뛸 수 있고, 나중에 설정·패널에서 다시 할 수 있다. extras 의 항목은 connect 안내로 들어갔다가 extras 로 돌아온다.
 
-export const SETUP_PHASES = ['name', 'brain', 'ai-key', 'extras', 'connect', 'done'];
+export const SETUP_PHASES = ['name', 'brain', 'ai-key', 'browser-auth', 'extras', 'connect', 'done'];
 export const SETUP_FLOW_VERSION = '7';
 
 const KEY_AI = ['gemini', 'claude', 'openai', 'genspark'];
@@ -18,6 +18,7 @@ export function isSetupPhase(p) {
 // 뇌 고르기에서 하나를 눌렀을 때: 키 제공자 → 키 화면, CLI 는 로그인돼 있으면 바로 다음(extras), 아니면 설치·로그인 안내.
 // 'none'(AI 없이 쓰기) → 로컬 뇌로 정하고 extras. 'skip'(나중에) → 고르지 않고 extras
 export function phaseAfterBrain(id, { loggedIn = false } = {}) {
+  if (id === 'chatgpt' || id === 'claude-browser') return 'browser-auth';
   if (KEY_AI.includes(id)) return 'ai-key';
   if (CLI_AI.includes(id)) return loggedIn ? 'extras' : 'connect';
   if (id === NO_AI || id === 'skip') return 'extras';
@@ -27,7 +28,7 @@ export function phaseAfterBrain(id, { loggedIn = false } = {}) {
 // '이전'. afterConnect = 뇌 고르기에서 설치 안내로 들어왔는지
 export function backPhase({ phase, afterConnect = false } = {}) {
   if (phase === 'brain') return 'name';
-  if (phase === 'ai-key') return 'brain';
+  if (phase === 'ai-key' || phase === 'browser-auth') return 'brain';
   if (phase === 'extras') return 'brain';
   if (phase === 'connect') return afterConnect ? 'brain' : 'extras';
   if (phase === 'done') return 'extras';

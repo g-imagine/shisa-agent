@@ -104,6 +104,8 @@ export const CLI_PROVIDERS = [CLI_PROVIDER, CODEX_PROVIDER];
 // 설치 마법사 「뇌 고르기」: 이 맥에서 찾은 Claude Code·Codex 는 "찾았어요 ✓" 로 바로, 키는 붙여 넣고 바로 확인.
 // AI 는 선택이다: 「AI 없이 쓰기」(none)를 고르면 로컬 뇌로 정하고 다음 단계로 간다
 export const BRAIN_CHOICES = [
+  { id: 'chatgpt', title: 'Codex · ChatGPT', get blurb() { return t('setup.browser_chatgpt_blurb'); } },
+  { id: 'claude-browser', title: 'Claude', get blurb() { return t('setup.browser_claude_blurb'); } },
   { id: 'claudecode', agent: 'claude', title: 'Claude Code', get blurb() { return t('setup.ob_claudecode_blurb_2'); } },
   { id: 'codexcli', agent: 'codex', title: 'Codex', get blurb() { return t('setup.ob_codexcli_blurb_2'); } },
   { id: 'gemini', get title() { return t('setup.ob_gemini_title'); }, get blurb() { return t('setup.ob_gemini_blurb_2'); } },

@@ -372,6 +372,7 @@ async function askOther<T>(provider: string, cfg: Config, prompt: string, schema
 // 기록·말풍선에 적을 모델 이름(그 뇌가 실제로 쓸 것). Codex·Genspark 기본은 그 이름 그대로("codex"·"genspark")
 export function askedModel(provider: string, cfg: Pick<Config, "models">, want: string | undefined): string {
   if (provider === "local") return "local";
+  if (provider === "chatgpt") return want || "ChatGPT";
   if (provider === "codex") return want || "codex";
   if (provider === "genspark") return want || "genspark";
   if (provider === "anthropic") return resolveAnthropicModel(cfg.models?.general, want);

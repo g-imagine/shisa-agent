@@ -108,6 +108,8 @@ contextBridge.exposeInMainWorld('cy', {
   onCaps: on('caps'),
   copyText: (text) => ipcRenderer.invoke('copy-text', String(text)),
   agentLogin: (agent) => ipcRenderer.invoke('agent-login', agent === 'codex' ? 'codex' : 'claude'),
+  browserAuthLogin: (provider) => ipcRenderer.invoke('browser-auth-login', String(provider || '')),
+  browserAuthCancel: () => ipcRenderer.invoke('browser-auth-cancel'),
   sisaGet: () => ipcRenderer.invoke('sisa-get'),
   sisaCheck: (provider, apiKey) => ipcRenderer.invoke('sisa-check', String(provider || ''), String(apiKey || '')),
   sisaSkip: () => ipcRenderer.invoke('sisa-skip'),

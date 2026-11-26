@@ -6,7 +6,7 @@ import {
 } from '../src/setup-plan.js';
 
 test('허용 phase 와 버전: 이름 → 뇌 → 키·안내 → 더 연결 → 끝', () => {
-  assert.deepEqual(SETUP_PHASES, ['name', 'brain', 'ai-key', 'extras', 'connect', 'done']);
+  assert.deepEqual(SETUP_PHASES, ['name', 'brain', 'ai-key', 'browser-auth', 'extras', 'connect', 'done']);
   assert.equal(SETUP_FLOW_VERSION, '7');
   assert.equal(isSetupPhase('name'), true);
   for (const p of ['welcome', 'ai-pick', 'hub', 'walk', '', null]) assert.equal(isSetupPhase(p), false, String(p));

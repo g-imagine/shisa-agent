@@ -29,10 +29,11 @@ import { setupSettings } from './src/settings-window.js';
 import { disconnectBrainBody, withBrainBody, withConnectorOff, withoutHubDone, reloadNote, okBrainId, okCap } from './src/disconnect.js';
 import { ATTACH_SCHEME, resolveAttachUrl, cleanAttachIds, cleanUpload, okStoredName } from './src/attachments.js';
 import { agentLogin } from './src/agent-login.js';
+import { browserAuthFailure } from './src/browser-auth-error.js';
 import { createCapsProbe, sameCaps, coderHint } from './src/caps.js';
 import { checkLlm, listModels, gskLoginKey, KEY_REQ } from './src/llm-check.js';
 import { okPickModel, okPickProvider, chatPickBody } from './src/chat-pick.js';
-import { KEY_PROVIDERS, normalizeSisa, publicView, withKey, withCli, withGsk, withSkip, withoutProvider, activeProvider, withModels, withVoice, connectedProviders, daemonBrainPatch, withDaemonBrain, settingsBrainBody } from './src/sisa-store.js';
+import { KEY_PROVIDERS, normalizeSisa, publicView, withKey, withCli, withOAuth, withGsk, withSkip, withoutProvider, activeProvider, withModels, withVoice, connectedProviders, daemonBrainPatch, withDaemonBrain, settingsBrainBody } from './src/sisa-store.js';
 import { personaFor } from './src/persona.js';
 import { okCharacter, characterName, appName } from './src/character.js';
 import { language, setLanguage, onLanguage } from './src/lang.js';
@@ -74,6 +75,13 @@ const REPO_ASSETS = path.join(__dirname, '..', 'assets');
 // 앱 번들(dmg)이면 Contents/Resources 의 데몬(agent/)·그림(assets/). 개발 실행이면 데몬은 레포에서 따로(CY_BUNDLED_DAEMON=1 이면 레포 agent/ 를 띄움)
 const BUNDLE = bundlePaths({ packaged: app.isPackaged, resourcesPath: process.resourcesPath, appDir: __dirname, env: process.env }, path.join);
 const AGENT_HOME = process.env.CY_AGENT_HOME ?? path.join(os.homedir(), '.cy-agent');
+let browserAuthAttempt = null;
+let browserAuthModule;
+function browserAuth() {
+  const agentDir = app.isPackaged ? path.join(process.resourcesPath, 'agent') : path.join(__dirname, '..', 'agent');
+  return browserAuthModule ??= import(pathToFileURL(path.join(agentDir, 'src', 'chatgpt-auth.mjs')).href);
+}
+
 const PANEL_SIZE = { width: 900, height: 640 }; // 채팅 탭: 대화 목록 + 대화가 나란히
 const SESSION_SIZE = { width: 900, height: 700 };
 const DEBUG = !!process.env.CY_DEBUG;
@@ -179,6 +187,10 @@ function editDaemonConfig(fn) {
 // [연결 해제] AI: 앱 저장(sisa-ai.json)에서 빼고, 데몬 설정에서도 키를 지우고, 지금 쓰던 뇌면 로컬(AI 없이 쓰기)로.
 // 데몬이 켜져 있으면 PUT /settings(재시작 없이 바로), 꺼져 있으면 파일에 직접. Claude Code·Codex 의 CLI 로그인은 건드리지 않는다
 async function disconnectBrain(p) {
+  if (p === 'chatgpt') {
+    browserAuthAttempt?.abort();
+    await (await browserAuth()).logoutChatGpt(AGENT_HOME);
+  }
   const prev = normalizeSisa(readSisa());
   const appActive = activeProvider(prev) === p;
   const next = withoutProvider(prev, p);
@@ -1369,6 +1381,36 @@ function setupIPC() {
     if (!fromOurs(e) || (agent !== 'claude' && agent !== 'codex')) return denied();
     return agentLogin(agent);
   });
+  ipcMain.handle('browser-auth-login', async (e, provider) => {
+    if (!fromOurs(e) || provider !== 'chatgpt') return denied();
+    if (browserAuthAttempt) return { ok: false, error: t('setup.browser_busy') };
+    const attempt = new AbortController();
+    browserAuthAttempt = attempt;
+    try {
+      const auth = await browserAuth();
+      const account = await auth.loginChatGpt({ home: AGENT_HOME, signal: attempt.signal, callbackMessage: t('setup.browser_return'), callbackError: t('setup.browser_failed'), openExternal: (url) => shell.openExternal(url), fetch: (url, init) => net.fetch(url, { ...init, ...KEY_REQ }) });
+      attempt.signal.throwIfAborted();
+      if (!account.connected) throw Object.assign(new Error('permission'), { code: 'plan_permission_required', stage: 'permissions' });
+      const next = withOAuth(readSisa(), 'chatgpt');
+      writeSisa(next);
+      const saved = await writeBrain(next);
+      const brainSaved = saved === true || (saved === false && readDaemonConfig().brain?.provider === 'chatgpt');
+      attempt.signal.throwIfAborted();
+      const view = sisaPublic(next);
+      sendPanel('sisa', view);
+      refreshStatus();
+      return { ok: true, brainSaved };
+    } catch (err) {
+      const failure = browserAuthFailure(err, attempt.signal.aborted);
+      console.warn('[browser-auth]', JSON.stringify(failure.diagnostic));
+      return failure;
+    } finally { if (browserAuthAttempt === attempt) browserAuthAttempt = null; }
+  });
+  ipcMain.handle('browser-auth-cancel', (e) => {
+    if (!fromOurs(e)) return denied();
+    browserAuthAttempt?.abort();
+    return { ok: true };
+  });
   ipcMain.handle('sisa-get', (e) => (fromOurs(e) ? sisaPublic(readSisa()) : denied()));
   // 키를 싣는 요청: 리다이렉트 안 따라감·쿠키 안 보냄(llm-check.js 도 덧붙인다)
   const keyNetFetch = (u, o) => net.fetch(u, { ...o, ...KEY_REQ });
@@ -1510,6 +1552,10 @@ function setupIPC() {
     if (!fromOurs(e) || typeof provider !== 'string') return denied();
     const data = normalizeSisa(readSisa());
     if (!connectedProviders(data).includes(provider)) return { ok: false, error: t('main.err_not_connected') };
+    if (provider === 'chatgpt') {
+      try { return { ok: true, models: await (await browserAuth()).chatGptModels({ home: AGENT_HOME, fetch: keyNetFetch }) }; }
+      catch { return { ok: false, error: t('setup.browser_models_failed') }; }
+    }
     const key = data.keys[provider] || (provider === 'genspark' && data.gsk ? gskLoginKey() : '');
     return listModels(provider, key, keyNetFetch);
   });
@@ -2296,6 +2342,7 @@ if (SQUIRREL) {
   });
 
   app.on('before-quit', (e) => {
+    browserAuthAttempt?.abort();
     // 앞의 끄기가 집중 기록·데몬 끄기를 기다리는 중 — 여기서 그냥 끄면 데몬이 정리 없이 죽는다(process exit 의 kill)
     if (focusStopWait || daemonStopWait) { e.preventDefault(); return; }
     // 집중 중에 앱을 끄면 그때까지를 기록하고 끝낸다(데몬만 남아 혼자 세지 않게). 잠깐만 기다린다

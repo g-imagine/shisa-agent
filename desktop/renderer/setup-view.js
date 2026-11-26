@@ -328,6 +328,27 @@ function nameView({ name, onName, onSkipSetup }) {
 }
 
 // 2) 뇌 고르기(선택) — 찾은 Claude Code·Codex 는 "찾았어요 ✓", 키는 다음 화면에서 붙여 넣기, 「AI 없이 쓰기」는 로컬 뇌로 다음 단계
+function browserAuthView(state) {
+  const claude = state.link === 'claude-browser';
+  const busy = state.browserAuthBusy;
+  return screen({
+    say: sayFor(whoId()).brain,
+    title: t(claude ? 'setup.browser_claude_title' : 'setup.browser_title'),
+    identity: t(claude ? 'setup.browser_claude_unavailable' : 'setup.browser_identity'),
+    rows: claude ? [] : [t('setup.browser_step1'), t('setup.browser_step2'), t('setup.browser_step3')],
+    extra: h('div', null,
+      busy ? h('p.setup-gate', { role: 'status', 'aria-live': 'polite', text: t('setup.browser_waiting') }) : null,
+      state.browserAuthError ? h('p.setup-gate', { role: 'alert', text: state.browserAuthError }) : null,
+      claude ? h('button.ghost', { type: 'button', text: t('setup.browser_official_docs'), onclick: () => state.onOpen('https://platform.claude.com/docs/en/agent-sdk/overview') }) : null),
+    nav: h('div.setup-bar', null,
+      h('button.ghost', { type: 'button', text: t('setup.view_aikeyview_text_2'), onclick: state.onBack }),
+      h('span.spacer'),
+      claude ? h('button.primary', { type: 'button', text: t('setup.browser_claude_api'), onclick: state.onClaudeApi })
+        : busy ? h('button.ghost', { type: 'button', text: t('setup.browser_cancel'), onclick: state.onBrowserCancel })
+        : h('button.primary', { type: 'button', text: t('setup.browser_continue'), onclick: state.onBrowserLogin })),
+  });
+}
+
 function brainPickView({ detected = {}, connected = [], current = '', onPick, onSkip, onBack }) {
   return screen({
     say: sayFor(whoId()).brain,
@@ -731,6 +752,10 @@ function drawSetup(root, state) {
   nameDraft = null;
   if (phase === 'brain') {
     root.replaceChildren(brainPickView({ detected, connected, current, onPick: onPickBrain, onSkip: onSkipBrain, onBack }));
+    return;
+  }
+  if (phase === 'browser-auth') {
+    root.replaceChildren(browserAuthView(state));
     return;
   }
   if (phase === 'ai-key') {

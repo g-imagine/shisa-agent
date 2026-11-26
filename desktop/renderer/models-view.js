@@ -9,6 +9,7 @@ import { brainDisconnectCopy, disconnectControl } from '../src/disconnect.js';
 import { createUi } from './ui-kit.js';
 
 export const PROVIDER_TITLE = {
+  chatgpt: 'ChatGPT (Codex)',
   gemini: 'Gemini',
   get claude() { return t('setup.models_provider_title_claude'); },
   openai: 'GPT',

@@ -13,7 +13,7 @@ const CAP_LABEL = { slack: 'Slack', get calendar() { return t('settings.cap_cale
 export const HUB_CAP = { gcal: 'calendar', outlook: 'calendar', slack: 'slack', jira: 'issues' };
 export const hubsOf = (cap) => Object.keys(HUB_CAP).filter((id) => HUB_CAP[id] === cap);
 
-export const BRAIN_TITLE = { claudecode: 'Claude Code', codexcli: 'Codex', gemini: 'Gemini', openai: 'OpenAI(GPT)', get claude() { return t('settings.brain_claude_key'); }, genspark: 'Genspark' };
+export const BRAIN_TITLE = { chatgpt: 'ChatGPT (Codex)', claudecode: 'Claude Code', codexcli: 'Codex', gemini: 'Gemini', openai: 'OpenAI(GPT)', get claude() { return t('settings.brain_claude_key'); }, genspark: 'Genspark' };
 // 데몬 provider → 앱 id
 const FROM_DAEMON = Object.fromEntries(Object.entries(DAEMON_BRAIN).map(([k, v]) => [v, k]));
 // 데몬 brain.keys 이름 → 앱 id
@@ -52,7 +52,7 @@ export function brainDisconnectCopy(p, active) {
   const title = BRAIN_TITLE[p] ?? p;
   const cli = CLI_PROVIDERS.includes(p);
   const ask = t('settings.dc_ask', { title });
-  const what = cli
+  const what = p === 'chatgpt' ? t('setup.browser_disconnect') : cli
     ? t('settings.dc_cli_what', { title })
     : p === 'genspark' ? t('settings.dc_gsk_what')
     : t('settings.dc_key_what');
@@ -66,7 +66,7 @@ export function brainRows(sisa, brain) {
   const keys = brain?.keys && typeof brain.keys === 'object' ? brain.keys : {};
   for (const p of KEY_PROVIDERS) if (keys[KEY_OF[p]] === true) connected.add(p);
   const daemonActive = FROM_DAEMON[brain?.provider] ?? '';
-  if (daemonActive && daemonActive !== 'none' && CLI_PROVIDERS.includes(daemonActive)) connected.add(daemonActive);
+  if (daemonActive && daemonActive !== 'none' && (CLI_PROVIDERS.includes(daemonActive) || daemonActive === 'chatgpt')) connected.add(daemonActive);
   const appActive = sisa?.provider && sisa.provider !== 'none' ? sisa.provider : '';
   const active = brain?.provider ? daemonActive : appActive;
   return ALL_PROVIDERS.filter((p) => connected.has(p)).map((p) => ({ id: p, title: BRAIN_TITLE[p], kind: CLI_PROVIDERS.includes(p) ? 'cli' : 'key', active: p === active }));

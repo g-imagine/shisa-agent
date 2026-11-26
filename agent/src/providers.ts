@@ -4,6 +4,7 @@
 //
 // Codex 는 codex exec 한 번으로 브리핑·채팅 JSON, 그리고 뒤에서 도는 정리(feature-brain.ts: 끝난 할 일 판정·진행 확인·지식그래프·프로필 학습).
 // 도구·사용자 MCP 는 붙이지 않는다(CODEX_ARGS). 코드 고치기(fixer.ts)·MCP 읽기는 provider 와 상관없이 Claude Code 경로다.
+import { authHome, chatGptAccount, chatGptResponse } from "./chatgpt-auth.mjs";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { accessSync, constants, readFileSync } from "node:fs";
@@ -157,6 +158,7 @@ export function brainKeyReady(cfg: Pick<Config, "brain">, env: NodeJS.ProcessEnv
   if (p === "openai") return !!openaiKey(cfg, env);
   if (p === "anthropic") return !!anthropicKey(cfg, env);
   if (p === "genspark") return !!gensparkKey(cfg, env);
+  if (p === "chatgpt") return chatGptAccount(authHome(env)).connected;
   if (p === "codex") return commandOnPath("codex", env);
   if (p === "local") return true;
   return undefined;
@@ -638,6 +640,29 @@ export async function openaiJson(
   return openaiUnstrict(parseModelJson(text, t("status.bad_json", { label: "OpenAI" })), schema);
 }
 
+export async function chatGptJson(
+  prompt: string, schema: unknown,
+  opts: { system?: string; model?: string; blocks?: ContentBlock[] } & ProviderDeps = {},
+): Promise<unknown> {
+  try {
+    const text = await chatGptResponse({
+      home: authHome(opts.env ?? process.env), fetch: opts.fetch, signal: opts.signal, timeoutMs: opts.timeoutMs,
+      model: opts.model,
+      input: [{ role: "user", content: [{ type: "input_text", text: `${prompt}\n\nJSON만 답하라.` }, ...(opts.blocks ?? []).map((b) => b.type === "text" ? { type: "input_text", text: b.text }
+        : b.type === "image" ? { type: "input_image", image_url: `data:${b.source.media_type};base64,${b.source.data}` }
+        : { type: "input_file", filename: b.title ?? "attachment.pdf", file_data: `data:application/pdf;base64,${b.source.data}` })] }],
+      instructions: opts.system,
+      format: { type: "json_schema", name: "cy_brain", strict: true, schema: openaiStrict(schema) },
+    });
+    return openaiUnstrict(parseModelJson(text, t("status.bad_json", { label: "ChatGPT" })), schema);
+  } catch (e: any) {
+    if (opts.signal?.aborted) throw new Error(STOPPED_MSG);
+    if (e?.code === "subscription_sharing_user_not_eligible") throw new Error(t("status.chatgpt_ineligible"));
+    if (e?.code === "subscription_sharing_usage_limit_exceeded") throw new Error(t("status.chatgpt_usage_limit"));
+    throw new Error(t(e?.code === "sign in required" || e?.code === "invalid_grant" || /HTTP 401/.test(e?.code ?? "") ? "status.chatgpt_login_needed" : e?.code === "timeout" ? "status.chatgpt_timeout" : "status.chatgpt_request_failed"));
+  }
+}
+
 // ---- Genspark ----
 // 무료 플랜 키는 200 에 JSON 대신 안내문을 준다("Free-plan credits can't be used with the Genspark API / LLM proxy…").
 // 출처: 2026-10 무료 키로 시험 · genspark-ai/genoffice 의 크레딧 안내 판정(genspark.ai/pricing, credit + exhausted/insufficient)
@@ -881,11 +906,12 @@ export async function codexJson(prompt: string, schema: unknown, opts: CodexOpts
 }
 
 export async function remoteJson(
-  provider: Extract<BrainProvider, "gemini" | "openai" | "anthropic" | "genspark" | "codex">,
+  provider: Extract<BrainProvider, "gemini" | "chatgpt" | "openai" | "anthropic" | "genspark" | "codex">,
   cfg: Pick<Config, "brain" | "models">, prompt: string, schema: unknown,
   opts: { system?: string; model?: string; blocks?: ContentBlock[] } & ProviderDeps = {},
 ): Promise<unknown> {
   if (provider === "gemini") return geminiJson(cfg, prompt, schema, opts);
+  if (provider === "chatgpt") return chatGptJson(prompt, schema, opts);
   if (provider === "openai") return openaiJson(cfg, prompt, schema, opts);
   if (provider === "anthropic") return anthropicJson(cfg, prompt, schema, opts);
   if (provider === "genspark") return gensparkJson(cfg, prompt, schema, opts);

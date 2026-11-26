@@ -13,7 +13,7 @@ export const CHAT_ROLES: readonly ChatRole[] = ["quick", "general", "light"];
 export const MODEL_ID = /^[A-Za-z0-9._:/-]{1,100}$/;
 
 export const BRAIN_LABEL: Record<BrainProvider, string> = {
-  "claude-code": "Claude Code", codex: "Codex", anthropic: "Claude API", gemini: "Gemini", openai: "OpenAI", genspark: "Genspark", get local() { return tr("status.brain_none"); },
+  "claude-code": "Claude Code", codex: "Codex", anthropic: "Claude API", gemini: "Gemini", openai: "OpenAI", chatgpt: "ChatGPT (Codex)", genspark: "Genspark", get local() { return tr("status.brain_none"); },
 };
 // 채팅에서 고를 수 있는 뇌(로컬 뇌는 채팅에 답하지 못한다)
 export const CHAT_PROVIDERS = BRAIN_PROVIDERS.filter((p) => p !== "local") as Exclude<BrainProvider, "local">[];
@@ -38,7 +38,7 @@ export function modelFits(provider: string, id: string | undefined): boolean {
   if (provider === "claude-code") return claude || !/^(gemini|gemma|gpt-|o\d|chatgpt-|codex)/.test(id);
   if (provider === "anthropic") return claude;
   if (provider === "gemini") return /^(gemini|gemma)-/.test(id);
-  if (provider === "openai" || provider === "codex") return !claude && !/^(gemini|gemma)-/.test(id);
+  if (provider === "openai" || provider === "chatgpt" || provider === "codex") return !claude && !/^(gemini|gemma)-/.test(id);
   if (provider === "genspark") return true; // 목록에 있는 것만 보낸다(providers.ts gensparkJson)
   return false;
 }

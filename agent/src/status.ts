@@ -65,6 +65,7 @@ export function statusOf(cfg: Pick<Config, "brain" | "connectors" | "user" | "on
     : noCredit ? creditFailText(provider as KeyProvider)
     : provider === "genspark" ? t("status.genspark_no_key")
     : provider === "claude-code" ? t("status.claude_login_needed")
+    : provider === "chatgpt" ? t("status.chatgpt_login_needed")
     : provider === "codex" ? t("status.codex_not_found")
     : t("status.api_key_missing", { label: KEY_LABEL[provider] ?? label });
   const local = provider === "local";

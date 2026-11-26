@@ -3,7 +3,7 @@
 // 고른 것은 그 대화(스레드)에 기억된다(데몬 chat_threads.pick). 화면 글은 해요체.
 
 import { t as tr } from './i18n.js';
-export const PICK_PROVIDERS = ['claude-code', 'codex', 'anthropic', 'gemini', 'openai', 'genspark'];
+export const PICK_PROVIDERS = ['claude-code', 'codex', 'anthropic', 'gemini', 'openai', 'chatgpt', 'genspark'];
 const MODEL_RE = /^[A-Za-z0-9._:/-]{1,100}$/;
 export const okPickModel = (m) => typeof m === 'string' && MODEL_RE.test(m);
 export const okPickProvider = (p) => PICK_PROVIDERS.includes(p);

@@ -5,6 +5,7 @@
 //   Codex        — Codex CLI 가 남긴 목록 파일(~/.codex/models_cache.json, 읽기만 — codex 를 실행하지 않는다). 없으면 직접 입력
 //   Claude API·Gemini·OpenAI·Genspark — 그 키로 공식 모델 목록(GET), 10분 기억. 못 받으면 기본 모델 하나 + 직접 입력
 // 키는 응답·오류 글에 넣지 않는다. 키를 싣는 요청은 리다이렉트를 따라가지 않는다.
+import { authHome, chatGptAccount, chatGptModels } from "./chatgpt-auth.mjs";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -44,6 +45,7 @@ const NOTE: Record<string, string> = {
   get anthropic() { return tr("status.note_anthropic"); },
   get gemini() { return tr("status.note_gemini"); },
   get openai() { return tr("status.note_openai"); },
+  get chatgpt() { return tr("status.note_codex"); },
   get genspark() { return tr("status.note_genspark"); },
 };
 
@@ -98,6 +100,10 @@ async function listFor(provider: string, cfg: Pick<Config, "brain" | "models">, 
     for (const id of [cfg.models.general, cfg.models.quick, cfg.models.light, cfg.models.code]) if (id && id.startsWith("claude-") && !ids.includes(id)) ids.push(id);
     return ids.map((id) => ({ id, label: modelLabel(id) }));
   }
+  if (provider === "chatgpt") {
+    try { return await chatGptModels({ home: authHome(env), fetch: d.fetch }); }
+    catch { throw new Error(tr("status.chatgpt_models_failed")); }
+  }
   if (provider === "codex") {
     const dir = env.CODEX_HOME?.trim() || join(d.home ?? homedir(), ".codex");
     const file = join(dir, "models_cache.json");
@@ -131,6 +137,7 @@ const FALLBACK: Record<string, string[]> = { anthropic: CLAUDE_MODELS, gemini: [
 export function brainReady(provider: string, cfg: Pick<Config, "brain">, d: ChatModelsDeps = {}): { ready: boolean; why?: string } {
   const env = d.env ?? process.env;
   const has = d.commandExists ?? ((n: string) => commandOnPath(n, env));
+  if (provider === "chatgpt") return chatGptAccount(authHome(env)).connected ? { ready: true } : { ready: false, why: tr("status.chatgpt_login_needed") };
   if (provider === "claude-code") {
     const ok = has("claude") || (d.exists ?? existsSync)(join(d.home ?? homedir(), ".claude"));
     return ok ? { ready: true } : { ready: false, why: tr("status.claude_not_logged") };
